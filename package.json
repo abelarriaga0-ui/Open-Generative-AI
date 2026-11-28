@@ -139,7 +139,8 @@
     "workflow-builder": "file:./packages/Vibe-Workflow/packages/workflow-builder",
     "xtend": "^4.0.2",
     "fflate": "^0.8.2",
-    "pdfjs-dist": "6.4.299"
+    "pdfjs-dist": "6.4.299",
+    "framer-motion": "12.38.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
