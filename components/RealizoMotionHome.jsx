@@ -1,13 +1,14 @@
 'use client';
 
 import {useEffect,useRef,useState,useId} from 'react';
+import {motion,AnimatePresence,useSpring,useReducedMotion} from 'framer-motion';
 import RealizoSwipeRail from '@/components/RealizoSwipeRail';
 import {TEMPLATE_HOVER_SRC,TEMPLATE_POSTER_SRC} from '@/lib/realizo-creative/template-video-input';
 
 const products=[
- {name:'Esencia',type:'PERFUME / CONCEPTO',tone:'#d0b49b',dark:'#503322',light:'#ffe6bd',scene:'#72523f',shape:'perfume'},
- {name:'Ritual',type:'CUIDADO PERSONAL / CONCEPTO',tone:'#b0c9b8',dark:'#274b42',light:'#dcf4dc',scene:'#345b50',shape:'bottle'},
- {name:'Energía',type:'BEBIDA / CONCEPTO',tone:'#b8cce6',dark:'#263b6b',light:'#e3efff',scene:'#32486d',shape:'can'},
+ {name:'Tu producto',type:'01 / PUNTO DE PARTIDA',tone:'#d0b49b',dark:'#503322',light:'#ffe6bd',scene:'#72523f',shape:'perfume',kind:'product'},
+ {name:'Video UGC',type:'02 / EJEMPLO DE VIDEO',tone:'#b0c9b8',dark:'#274b42',light:'#dcf4dc',scene:'#345b50',kind:'video'},
+ {name:'Imagen publicitaria',type:'03 / EJEMPLO DE IMAGEN',tone:'#b8cce6',dark:'#263b6b',light:'#e3efff',scene:'#32486d',kind:'image'},
 ];
 const options=[
  {number:'01',title:'Crear video con IA',description:'De una foto a tu anuncio.',kind:'ai',image:TEMPLATE_POSTER_SRC,tag:'VIDEO'},
@@ -35,7 +36,7 @@ function ProductArtwork({product:p}){
   <path d={p.shape==='perfume'?'M118 135L107 340Q107 354 124 359':'M135 153V346Q135 357 145 360'} fill="none" stroke="#fff" strokeWidth="4" opacity=".32" strokeLinecap="round"/>
   <rect x="133" y="210" width="134" height="94" rx="2" fill="#e7e1d1" opacity=".95"/>
   <text x="200" y="235" textAnchor="middle" fontSize="9" letterSpacing="3" fill="#353634">REALIZO / LAB</text>
-  <text x="200" y="264" textAnchor="middle" fontSize="24" fontFamily="Georgia,serif" fill="#1b2221">{p.name}</text>
+  <text x="200" y="264" textAnchor="middle" fontSize="24" fontFamily="Georgia,serif" fill="#1b2221">Esencia</text>
   <path d="M176 277H224" stroke="#5d615b" strokeWidth=".6"/>
   <text x="200" y="291" textAnchor="middle" fontSize="6.5" letterSpacing="2" fill="#414544">CONCEPTO VISUAL</text>
   {p.shape==='can'&&<><ellipse cx="200" cy="96" rx="73" ry="9" fill="#dce2e5" stroke="#78828b"/><ellipse cx="200" cy="95" rx="17" ry="4" fill="#75808a"/></>}
@@ -45,14 +46,16 @@ function ProductArtwork({product:p}){
 export default function RealizoMotionHome({onCreate,onTemplates,onManual,onViewVideos,onImages,onHyperreal}){
  const [selected,setSelected]=useState(0);
  const [isPlaying,setIsPlaying]=useState(false);
- const videoRef=useRef(null),visualRef=useRef(null),heroRef=useRef(null),drag=useRef(null),frame=useRef(0),pending=useRef([0,0]);
+ const videoRef=useRef(null),heroRef=useRef(null),drag=useRef(null);
+ const reduced=useReducedMotion();
+ const rotateY=useSpring(0,{stiffness:180,damping:22,mass:.65});
+ const rotateX=useSpring(0,{stiffness:180,damping:22,mass:.65});
  const playbackPreference=useRef('auto');
  const product=products[selected];
  function turn(x,y){
-  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  pending.current=[Math.max(-24,Math.min(24,x)),Math.max(-13,Math.min(13,y))];
-  if(frame.current)return;
-  frame.current=requestAnimationFrame(()=>{frame.current=0;const el=visualRef.current;if(!el)return;el.style.setProperty('--rzx-ry',pending.current[0]+'deg');el.style.setProperty('--rzx-rx',pending.current[1]+'deg');});
+  if(reduced){rotateX.jump(0);rotateY.jump(0);return;}
+  rotateY.set(Math.max(-24,Math.min(24,x)));
+  rotateX.set(Math.max(-13,Math.min(13,y)));
  }
  function changeProduct(index){setSelected((index+products.length)%products.length);turn(0,0);}
  function pointerDown(e){
@@ -66,7 +69,6 @@ export default function RealizoMotionHome({onCreate,onTemplates,onManual,onViewV
   if(e.pointerType==='mouse'){const b=e.currentTarget.getBoundingClientRect();turn((e.clientX-b.left-b.width/2)/b.width*30,-(e.clientY-b.top-b.height/2)/b.height*18);}
  }
  function pointerEnd(e){if(drag.current?.id===e.pointerId)drag.current=null;turn(0,0);}
- useEffect(()=>()=>{if(frame.current)cancelAnimationFrame(frame.current);},[]);
  useEffect(()=>{
   const hero=heroRef.current;if(!hero)return;
   const motion=window.matchMedia('(prefers-reduced-motion: reduce)');let request=0;
@@ -89,20 +91,26 @@ export default function RealizoMotionHome({onCreate,onTemplates,onManual,onViewV
   <section ref={heroRef} className="rzx-hero" style={{'--rzx-tone':product.tone,'--rzx-scene':product.scene}} aria-label="Realizo, estudio creativo con IA">
    <div className="rzx-atmosphere" aria-hidden="true"/>
    <div className="rzx-topline"><span>ESTUDIO CREATIVO / IA</span><span>DISEÑADO PARA CREAR</span></div>
-   <p className="rzx-intro">Una nueva manera<br/>de contar historias.</p>
+   <p className="rzx-intro">De una foto<br/>a tu próximo anuncio.</p>
    <h1 className="rzx-title">REALIZO<span className="rzx-sr"> — Estudio creativo con IA</span></h1>
-   <div className="rzx-product-zone" role="group" aria-label="Vista interactiva de producto de ejemplo">
+   <div className="rzx-product-zone" role="group" aria-label="Explora los formatos creativos de Realizo">
     <div className="rzx-product-touch" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onLostPointerCapture={pointerEnd} onPointerLeave={()=>{if(!drag.current)turn(0,0);}}>
-     <div ref={visualRef} className="rzx-product-motion"><div key={product.name} className="rzx-product-arrival"><ProductArtwork product={product}/></div></div>
+     <motion.div className="rzx-product-motion" style={{rotateX:reduced?0:rotateX,rotateY:reduced?0:rotateY}}>
+      <AnimatePresence mode="wait" initial={false}>
+       <motion.div key={product.kind} className="rzx-product-arrival" initial={reduced?false:{opacity:0,y:18,scale:.94}} animate={{opacity:1,y:0,scale:1}} exit={reduced?{opacity:0}:{opacity:0,y:-12,scale:.97}} transition={{duration:reduced?0:.28}}>
+        {product.kind==='product'?<ProductArtwork product={product}/>:product.kind==='video'?<div className="rzx-format-preview"><video src={TEMPLATE_HOVER_SRC} poster={TEMPLATE_POSTER_SRC} muted playsInline autoPlay={!reduced} loop preload="metadata" aria-label="Muestra de video UGC"/><span>VIDEO UGC · EJEMPLO</span></div>:<div className="rzx-format-preview"><img src="/templates/explosion-premium-azul.webp" alt="Ejemplo de anuncio gráfico de producto"/><span>IMAGEN · EJEMPLO</span></div>}
+       </motion.div>
+      </AnimatePresence>
+     </motion.div>
     </div>
     <div className="rzx-product-controls">
-     <button type="button" onClick={()=>changeProduct(selected-1)} aria-label="Producto anterior">←</button>
+     <button type="button" onClick={()=>changeProduct(selected-1)} aria-label="Vista anterior">←</button>
      <div aria-live="polite"><strong>{product.name}</strong><small>{product.type}</small></div>
-     <button type="button" onClick={()=>changeProduct(selected+1)} aria-label="Producto siguiente">→</button>
+     <button type="button" onClick={()=>changeProduct(selected+1)} aria-label="Vista siguiente">→</button>
     </div>
    </div>
-   <div className="rzx-meta"><span>{String(selected+1).padStart(2,'0')} / 03 — CONCEPTOS</span><div className="rzx-swatches" aria-label="Elegir producto">{products.map((p,i)=><button key={p.name} type="button" style={{'--swatch':p.tone}} aria-label={p.name} aria-pressed={selected===i} onClick={()=>changeProduct(i)}/>)}</div><small>Arrastra o mueve el cursor.</small></div>
-   <div className="rzx-copy"><p className="rzx-script">sin límites.</p><p>Tu producto. Una foto. Un universo de posibilidades.</p><div className="rzx-actions"><button type="button" className="rzx-primary" onClick={onCreate}>Crear video <span>↗</span></button><button type="button" className="rzx-secondary" onClick={onTemplates}>Ver plantillas</button></div><small>Conoce el precio antes de generar.</small></div>
+   <div className="rzx-meta"><span>{String(selected+1).padStart(2,'0')} / 03 — FORMATOS</span><div className="rzx-swatches" aria-label="Elegir formato">{products.map((p,i)=><button key={p.name} type="button" style={{'--swatch':p.tone}} aria-label={p.name} aria-pressed={selected===i} onClick={()=>changeProduct(i)}/>)}</div><small>Desliza el producto o explora los formatos.</small></div>
+   <div className="rzx-copy"><p className="rzx-script">sin límites.</p><p>Convierte fotos de tus productos en videos e imágenes publicitarias con IA.</p><div className="rzx-actions"><motion.button type="button" className="rzx-primary" whileTap={reduced?undefined:{scale:.96}} onClick={onCreate}>Crear mi anuncio <span>↗</span></motion.button><button type="button" className="rzx-secondary" onClick={onTemplates}>Ver plantillas</button></div><small>Conoce el precio antes de generar.</small></div>
    <a className="rzx-scroll" href="#rzx-tools">Explorar el estudio <span aria-hidden="true">↓</span></a>
   </section>
   <section className="rzx-section" id="rzx-tools" aria-labelledby="rzx-tools-title" data-ra-reveal>
@@ -115,6 +123,6 @@ export default function RealizoMotionHome({onCreate,onTemplates,onManual,onViewV
    <div className="rzx-showcase-copy"><p>02 / DE LA IDEA A LA PANTALLA</p><h2>Que tu producto<br/><em>cuente una historia.</em></h2><p>Explora un ejemplo real de video publicitario UGC y comienza con una plantilla.</p><button className="rzx-primary" type="button" onClick={onTemplates}>Explorar videos <span>↗</span></button></div>
    <div className="rzx-showcase-media"><video ref={videoRef} src={TEMPLATE_HOVER_SRC} poster={TEMPLATE_POSTER_SRC} muted loop playsInline preload="metadata" disablePictureInPicture controlsList="nodownload noremoteplayback noplaybackrate" aria-label="Ejemplo de anuncio UGC" onPlay={()=>setIsPlaying(true)} onPause={()=>setIsPlaying(false)} onEnded={()=>setIsPlaying(false)}/><button className="rzx-play" type="button" onClick={togglePreview} aria-label={isPlaying?'Pausar video':'Reproducir video'}>{isPlaying?'Ⅱ':'▶'}</button></div>
   </section>
-  <section className="rzx-section rzx-end" aria-label="Comienza a crear"><h2>Imagina. Crea. Publica.</h2><div className="rzx-actions"><button type="button" className="rzx-primary" onClick={onCreate}>Empezar a crear ↗</button><button type="button" className="rzx-secondary" onClick={onViewVideos}>Mis creaciones</button></div></section>
+  <section className="rzx-section rzx-end" aria-label="Comienza a crear"><h2>Imagina. Crea. Publica.</h2><div className="rzx-actions"><button type="button" className="rzx-primary" onClick={onCreate}>Empezar a crear ↗</button><button type="button" className="rzx-secondary" onClick={onViewVideos}>Ver mis creaciones</button></div></section>
  </div>;
 }
