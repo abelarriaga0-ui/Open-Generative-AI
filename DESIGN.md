@@ -12,8 +12,8 @@ Reference: the supplied UMBRAL design video and the creator's guide to Motion, U
 - Mobile: same hierarchy, readable title, controls inside viewport or naturally reachable by scroll. Never force a desktop composition onto a narrow screen.
 
 ## Motion
-- Use Motion for React (motion/react) for spring-based pointer/touch tilt, product transitions, subtle scroll-linked depth and tactile buttons. CSS is appropriate for static layout and fallback.
-- Gesture must respond visibly; swatches and arrows select distinct products and lighting, without submitting anything or using credits.
+- Use Motion for React (framer-motion, already in the dependency lock) for spring-based pointer/touch tilt, product transitions, subtle scroll-linked depth and tactile buttons. CSS is appropriate for static layout and fallback.
+- Gesture must respond visibly; swatches and arrows select the starting product concept, an existing UGC video example and an existing advertising-image example. Show them as independent examples, never claim they were generated from the same SKU. These actions use no credits.
 - Scroll and touch must remain natural; avoid scroll hijacking. Honor prefers-reduced-motion, keyboard access and visible focus. Do not autoplay audio.
 - Preserve video pause controls; play preview only when visible.
 
